@@ -147,8 +147,14 @@ class TailscaleMCPServer:
                 tailnet=self.tailnet,
             )
         else:
-            logger.error("No API credentials found! Check user_config or environment variables")
-            raise ValueError("Tailscale API key is required")
+            # Start anyway: the server must come up for Claude Desktop and the
+            # webapp so the user can be told what is missing and set it
+            # (Settings page / extension settings). API calls fail with a clear
+            # "API key not configured" error until then (BUG-110).
+            logger.warning(
+                "Tailscale API key not set: server starts, API tools report it until "
+                "TAILSCALE_API_KEY and TAILSCALE_TAILNET are configured"
+            )
 
         # Initialize FastMCP with server lifespan (3.2+ feature) and SEP-1577 sampling handler
         lifespan = create_server_lifespan(self.api_key, self.tailnet)

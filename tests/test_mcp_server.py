@@ -129,11 +129,38 @@ async def test_server_parameter_override():
 
 
 @pytest.mark.asyncio
-async def test_server_no_parameters():
-    """Test server initialization with no parameters raises ValueError."""
+async def test_server_starts_without_credentials():
+    """No key must not stop the server (BUG-110): it starts and status reports what is missing."""
+    from tailscalemcp.tools._helpers import generate_status_info
+
     with patch.dict("os.environ", {}, clear=True):
-        with pytest.raises(ValueError, match="Tailscale API key is required"):
-            TailscaleMCPServer()
+        server = TailscaleMCPServer()
+        assert server.api_key is None
+        tools = await server.mcp.list_tools()
+        assert len(tools) > 0
+        status = await generate_status_info(
+            server.mcp,
+            server.device_manager,
+            server.monitor,
+            component=None,
+            detail_level="basic",
+            include_metrics=False,
+            include_health=False,
+            include_performance=False,
+            device_filter=None,
+            time_range="1h",
+        )
+    assert status["system"]["status"] == "not_configured"
+    assert status["credentials"]["missing"] == ["TAILSCALE_API_KEY", "TAILSCALE_TAILNET"]
+
+
+def test_validate_config_reports_missing_without_raising():
+    from tailscalemcp.__main__ import validate_config
+
+    with patch.dict("os.environ", {}, clear=True):
+        assert validate_config() == ["TAILSCALE_API_KEY", "TAILSCALE_TAILNET"]
+    with patch.dict("os.environ", {"TAILSCALE_API_KEY": "k", "TAILSCALE_TAILNET": "t"}, clear=True):
+        assert validate_config() == []
 
 
 @pytest.mark.asyncio

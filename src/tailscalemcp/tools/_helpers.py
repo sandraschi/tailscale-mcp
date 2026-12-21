@@ -666,6 +666,31 @@ async def generate_status_info(
 
     logger = structlog.get_logger(__name__)
 
+    # No credentials: the server is up, but nothing can reach the Tailscale API.
+    # Say so plainly instead of failing on the first API call (BUG-110).
+    missing = [
+        name
+        for name, value in (
+            ("TAILSCALE_API_KEY", getattr(device_manager, "api_key", None)),
+            ("TAILSCALE_TAILNET", getattr(device_manager, "tailnet", None)),
+        )
+        if not (value or "").strip()
+    ]
+    if missing:
+        tools = await mcp.list_tools()
+        return {
+            "system": {"status": "not_configured", "version": __version__},
+            "credentials": {"configured": False, "missing": missing},
+            "message": (
+                "Tailscale API credentials are not set, so device, network and policy "
+                "operations cannot run. Set them in the Claude Desktop extension settings "
+                "(Tailscale API key, Tailnet), in the webapp Settings page, or as "
+                "TAILSCALE_API_KEY / TAILSCALE_TAILNET. Create a key in the Tailscale "
+                "admin console under Settings > Keys."
+            ),
+            "mcp_server": {"tools": {"count": len(tools)}},
+        }
+
     # Get basic device information
     try:
         devices = await device_manager.list_devices()
@@ -675,10 +700,12 @@ async def generate_status_info(
         network_metrics = await monitor.get_network_metrics()
 
         # Get MCP server capabilities (tools, prompts, resources)
-        tools = await mcp._list_tools_mcp()
-        prompts = await mcp._list_prompts_mcp()
-        resources = await mcp._list_resources_mcp()
-        resource_templates = await mcp._list_resource_templates_mcp()
+        # Public API: the private _list_*_mcp() handlers now require a request
+        # argument, which made this whole status call fail (TypeError).
+        tools = await mcp.list_tools()
+        prompts = await mcp.list_prompts()
+        resources = await mcp.list_resources()
+        resource_templates = await mcp.list_resource_templates()
 
         status_data = {
             "system": {

@@ -17,18 +17,32 @@ from .transport import create_argument_parser
 logger = structlog.get_logger(__name__)
 
 
-def validate_config() -> None:
-    """Validate configuration from env vars.
+def validate_config() -> list[str]:
+    """Check the Tailscale credentials in the environment.
+
+    Missing credentials do not stop the server (it must start so the client can
+    show what is missing); they are logged and returned. Only a value that is
+    present but unusable raises.
+
+    Returns:
+        Names of the missing environment variables (empty when configured).
 
     Raises:
-        ConfigurationError: If configuration is invalid
+        ConfigurationError: If a value is set but blank or contains whitespace.
     """
-    api_key = os.getenv("TAILSCALE_API_KEY")
-    tailnet = os.getenv("TAILSCALE_TAILNET")
-    if not api_key:
-        raise ConfigurationError("Tailscale API key is required. Set TAILSCALE_API_KEY environment variable")
-    if not tailnet:
-        raise ConfigurationError("Tailnet name is required. Set TAILSCALE_TAILNET environment variable")
+    missing = []
+    for name in ("TAILSCALE_API_KEY", "TAILSCALE_TAILNET"):
+        value = os.getenv(name)
+        if value is None or value == "":
+            missing.append(name)
+        elif not value.strip() or any(ch.isspace() for ch in value.strip()):
+            raise ConfigurationError(f"{name} contains whitespace; paste the value without spaces or line breaks")
+    if missing:
+        logger.warning(
+            "Tailscale credentials not configured; API tools will report this until they are set",
+            missing=missing,
+        )
+    return missing
 
 
 def setup_structured_logging(log_level: str, log_file: str) -> None:
@@ -79,8 +93,12 @@ def run_server() -> None:
     # Setup structured logging
     setup_logging(log_level=os.getenv("LOG_LEVEL", "INFO"))
 
-    # Setup Prometheus metrics
-    setup_prometheus_metrics(args.prometheus_port)
+    # Setup Prometheus metrics. Optional: a busy port (a second instance, or
+    # another exporter on 9091) must not stop the MCP server from starting.
+    try:
+        setup_prometheus_metrics(args.prometheus_port)
+    except OSError as e:
+        logger.warning("Prometheus metrics disabled", port=args.prometheus_port, error=str(e))
 
     # Validate configuration
     validate_config()
