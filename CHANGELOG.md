@@ -1,6 +1,10 @@
 
 ## [Unreleased] — 2026-07-06
 
+### Fixed
+- **Metrics server no longer listens on the network**: port 9091 was open on all interfaces, which makes
+  Windows Firewall prompt. It now uses `127.0.0.1`; set `PROMETHEUS_HOST=0.0.0.0` to open it (the Docker image does).
+
 ### Added
 - **LM Link operational control**: `get_lm_link` tool upgraded from static docs stub to full operational surface
   - `status`: Live peer list, loaded models, link state via `lms link status --json`
@@ -51,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.1.1] - 2026-04-02
 
 ### Changed
-- **Documentation Overhaul**: Systematically refactored all project documentation to align with v2.1.0 portmanteau tool naming standards. 
+- **Documentation Overhaul**: Systematically refactored all project documentation to align with v2.1.0 portmanteau tool naming standards.
 - **Aligned Files**: `DETAILED_STATUS_REPORT.md`, `COMPLETE_DOCUMENTATION_STRUCTURE.md`, `ORGANIZATION_SUMMARY.md`, `TAILSCALE_MCP_EXPANSION_PLAN.md`, `SAMPLE_STATUS_RESPONSE.md`, `REPOSITORY_ASSESSMENT.md`, `windsurf_assessment.md`, `PRD.md`, `NEXT_STEPS.md`, `PHASE1_COMPLETION_SUMMARY.md`, `REFACTORING_PLAN.md`, `ZED_INTEGRATION.md`, and `STATUS_TOOL_USAGE.md`.
 - **Global Audit**: Conducted a global `grep` audit to eliminate legacy `tailscale_` tool references across the `docs/` directory.
 
@@ -210,4 +214,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FastMCP 3.1+ compliant server implementation (historical releases used FastMCP 2.x)
 - Support for basic Tailscale device management
 - Comprehensive documentation and examples
-

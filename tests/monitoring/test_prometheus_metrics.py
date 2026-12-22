@@ -41,7 +41,7 @@ class TestPrometheusMetrics:
                 mock_info_instance = MagicMock()
                 mock_info.return_value = mock_info_instance
                 setup_prometheus_metrics(9091)
-                mock_start_server.assert_called_once_with(9091)
+                mock_start_server.assert_called_once_with(9091, addr="127.0.0.1")
 
     @_win
     def test_info_metrics_functionality(self):

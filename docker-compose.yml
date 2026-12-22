@@ -82,6 +82,7 @@ services:
       - LOG_LEVEL=INFO
       - MCP_TRANSPORT=http
       - MCP_PORT=10821
+      - PROMETHEUS_HOST=0.0.0.0
       - PROMETHEUS_PORT=9091
     volumes:
       - ./logs:/app/logs

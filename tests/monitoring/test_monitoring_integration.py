@@ -68,7 +68,7 @@ class TestMonitoringIntegration:
             ):
                 setup_prometheus_metrics(9091)
                 setup_structured_logging("INFO", str(log_file))
-                mock_server.assert_called_once_with(9091)
+                mock_server.assert_called_once_with(9091, addr="127.0.0.1")
                 assert Path(log_file).parent.exists()
 
     @_win

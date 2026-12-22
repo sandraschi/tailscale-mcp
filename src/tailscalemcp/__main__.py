@@ -72,7 +72,8 @@ def setup_structured_logging(log_level: str, log_file: str) -> None:
 def setup_prometheus_metrics(port: int) -> None:
     """Setup Prometheus metrics."""
     # Start Prometheus metrics server
-    start_http_server(port)
+    # prometheus_client binds 0.0.0.0 by default, which makes Windows Firewall prompt.
+    start_http_server(port, addr=os.getenv("PROMETHEUS_HOST", "127.0.0.1"))
 
     # Create application info metric
     app_info = Info("tailscale_mcp_info", "Application information")

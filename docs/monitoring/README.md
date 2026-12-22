@@ -161,6 +161,7 @@ The Tailscale MCP monitoring stack provides comprehensive observability through:
 - `TAILSCALE_API_KEY` - Tailscale API key
 - `TAILSCALE_TAILNET` - Tailnet name
 - `LOG_LEVEL` - Logging level (DEBUG, INFO, WARNING, ERROR)
+- `PROMETHEUS_HOST` - Metrics server bind address (default: 127.0.0.1; the Docker image sets 0.0.0.0)
 - `PROMETHEUS_PORT` - Prometheus metrics port (default: 9091)
 
 ### Docker Configuration
