@@ -1,13 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod backend;
-
-// Optional: uncomment for MCP client registration (Cursor / Claude Desktop)
-// mod mcp_client;
-
-use backend::{BackendProcess, spawn_backend};
+use backend::{spawn_backend, stop_managed_child, BackendProcess};
+use std::sync::Mutex;
 use tauri::{Emitter, Manager};
 
+/// Spawns (or respawns) the sidecar. Also the target of the UI "Restart Backend" button:
+/// `spawn_backend` stops the old child and frees the port before starting a new one.
 #[tauri::command]
 async fn start_backend(
     app: tauri::AppHandle,
@@ -16,33 +15,41 @@ async fn start_backend(
     spawn_backend(app, &state)
 }
 
+fn stop_backend(app: &tauri::AppHandle) {
+    stop_managed_child(app.state::<BackendProcess>().inner());
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_process::init())
-        .manage(BackendProcess(std::sync::Mutex::new(None)))
-        .invoke_handler(tauri::generate_handler![
-            start_backend,
-            // Optional: uncomment for MCP client registration
-            // mcp_client::get_mcp_registration_status,
-            // mcp_client::register_mcp_clients
-        ])
+        .manage(BackendProcess(Mutex::new(None)))
+        .invoke_handler(tauri::generate_handler![start_backend])
         .setup(|app| {
             let handle = app.handle().clone();
-            if let Err(e) = spawn_backend(handle.clone(), app.state::<BackendProcess>().inner()) {
-                eprintln!("Backend error: {e}");
-                let _ = handle.emit("backend-status", format!("error: {e}"));
+            tauri::async_runtime::spawn(async move {
+                if let Err(e) =
+                    start_backend(handle.clone(), handle.state::<BackendProcess>()).await
+                {
+                    eprintln!("Backend error: {}", e);
+                    let _ = handle.emit("backend-status", format!("error: {}", e));
+                }
+            });
+            #[cfg(debug_assertions)]
+            if let Some(window) = app.get_webview_window("main") {
+                window.open_devtools();
             }
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("error building tauri application")
         .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
-                if let Some(mut child) = app.state::<BackendProcess>().0.lock().unwrap().take() {
-                    let _ = child.kill();
-                }
+            if matches!(
+                event,
+                tauri::RunEvent::Exit | tauri::RunEvent::ExitRequested { .. }
+            ) {
+                stop_backend(app);
             }
         });
 }

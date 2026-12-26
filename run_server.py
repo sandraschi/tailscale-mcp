@@ -1,28 +1,36 @@
-"""PyInstaller entry point."""
-import _datetime  # noqa: F401
-import _strptime  # noqa: F401
-import logging
+"""PyInstaller entry point: HTTP sidecar for the Tauri shell, stdio for AI clients.
+
+TAILSCALE_MCP_TAURI=1 (set by the shell) or MCP_TRANSPORT=http -> webapp backend on PORT;
+otherwise the MCP server (see tailscalemcp.__main__).
+"""
+
 import os
 import sys
-import traceback
 
-sys.path.insert(0, "src")
+if not getattr(sys, "frozen", False):
+    # Dev run from the repo root; the frozen build already has the package.
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
-# PyInstaller console=False sets sys.stderr=None, which crashes uvicorn's
-# AccessFormatter on isatty(). Replace with devnull to survive.
-if sys.stderr is None:
-    sys.stderr = open(os.devnull, "w")
+# Eager imports for the frozen build (TAURI_PRODUCTION_PITFALLS.md section E).
+import _datetime  # noqa: F401
+import _strptime  # noqa: F401
 
-try:
+import mcp.types  # noqa: F401
+
+
+def _serve_webapp() -> None:
     import uvicorn
 
     from tailscalemcp.server import app
-except Exception:
-    logging.basicConfig(level=logging.ERROR, format="%(message)s", stream=sys.stderr)
-    logging.error("FATAL: server import failed — missing module or dependency")
-    logging.error(traceback.format_exc())
-    sys.exit(1)
 
-port = int(os.environ.get("PORT", os.environ.get("MCP_PORT", "10821")))
-uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
+    port = int(os.environ.get("PORT") or os.environ.get("MCP_PORT") or "10821")
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
 
+
+if __name__ == "__main__":
+    if os.environ.get("TAILSCALE_MCP_TAURI") == "1" or os.environ.get("MCP_TRANSPORT", "").lower() == "http":
+        _serve_webapp()
+    else:
+        from tailscalemcp.__main__ import main
+
+        main()
