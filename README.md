@@ -121,33 +121,13 @@ If you are new to Tailscale itself, read **[docs/WHAT_IS_TAILSCALE.md](docs/WHAT
 
 ---
 
-## Quick Start
-
-```powershell
-git clone https://github.com/sandraschi/tailscale-mcp
-cd tailscale-mcp
-just
-```
-
-This opens an interactive dashboard showing all available commands. Run `just bootstrap` to install dependencies, then `just serve` or `just dev` to start.
-
-### Manual Setup
-
-If you don't have `just` installed:
-
-
 ## Install (quick)
 
-Full options (Claude Desktop JSON, Docker, Webapp) are in **[docs/INSTALL.md](docs/INSTALL.md)**. Minimal path with **[uv](https://docs.astral.sh/uv/)**:
+The [Download](#download-212) section has the Windows app and the Claude Desktop extension. Running from source
+(clone, `just`, `uv`) is described in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**; all options (Claude Desktop JSON,
+Docker, Webapp) in **[docs/INSTALL.md](docs/INSTALL.md)**.
 
-```bash
-git clone https://github.com/sandraschi/tailscale-mcp.git
-cd tailscale-mcp
-uv sync
-uv run tailscale-mcp
-```
-
-Set `TAILSCALE_API_KEY` and `TAILSCALE_TAILNET` in your environment or `.env` before starting.
+Set `TAILSCALE_API_KEY` and `TAILSCALE_TAILNET` on the Settings page, in your environment or in `.env`.
 
 ---
 

@@ -5,10 +5,15 @@
 Python 3.12+, [uv](https://docs.astral.sh/uv/), Node 22+ and, for the installer, Rust.
 
 ```powershell
+git clone https://github.com/sandraschi/tailscale-mcp
+cd tailscale-mcp
+just                                             # dashboard with all available commands
 just bootstrap                                   # Python and web dependencies, pre-commit hooks
 just serve                                       # web dashboard on 10820, backend on 10821
 uv run python -m pytest tests -q
 ```
+
+Without `just`, the minimal path is `uv sync`, then `uv run tailscale-mcp` (stdio MCP server).
 
 ## Ports
 
