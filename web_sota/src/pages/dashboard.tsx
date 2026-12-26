@@ -13,11 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:10821";
 
-const BACKEND_URL = "http://127.0.0.1:10821";
-
 async function checkBackendHealth(): Promise<{ ok: boolean; error?: string }> {
   try {
-    const r = await fetch(`${BACKEND_URL}/health`);
+    const r = await fetch(`${API_BASE}/health`);
     if (!r.ok) return { ok: false, error: `HTTP ${r.status}` };
     return { ok: true };
   } catch (e) {
@@ -250,7 +248,9 @@ export function Dashboard() {
             <Activity className="h-4 w-4 text-purple-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-white">10821</div>
+            <div className="text-2xl font-bold text-white">
+              {new URL(API_BASE).port}
+            </div>
             <p className="text-xs text-slate-400">FastAPI + MCP bridge</p>
           </CardContent>
         </Card>

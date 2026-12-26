@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { API_BASE } from "@/lib/api";
 
 export type ConnectionState = "connecting" | "connected" | "offline" | "error";
 type Store = {
@@ -18,7 +19,7 @@ let _attempt = 0;
 
 async function _tick() {
   try {
-    const r = await fetch("http://127.0.0.1:10821/health", {
+    const r = await fetch(`${API_BASE}/health`, {
       signal: AbortSignal.timeout(5000),
     });
     if (r.ok) {
