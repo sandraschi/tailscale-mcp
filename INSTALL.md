@@ -1,5 +1,8 @@
 # Installation
 
+Windows desktop app and Claude Desktop extension: see [Download](README.md#download-212). The steps
+below are for a source checkout.
+
 ## 🚀 Quick Start (recommended)
 
 ```powershell
@@ -44,10 +47,10 @@ If you prefer not to use `just`:
 4. Start the server:
    ```powershell
    # stdio mode (for MCP clients like Claude Desktop)
-   uv run python -m tailscale_mcp.server
+   uv run tailscale-mcp
 
    # HTTP mode (for web dashboard)
-   uv run uvicorn tailscale_mcp.server:app --port 10821
+   uv run uvicorn tailscalemcp.server:app --port 10821
    ```
 5. Open `http://localhost:10821` or the frontend URL.
 

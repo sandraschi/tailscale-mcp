@@ -18,6 +18,25 @@ Repository: **[github.com/sandraschi/tailscale-mcp](https://github.com/sandrasch
 
 ---
 
+## Download (2.1.2)
+
+From [Releases](https://github.com/sandraschi/tailscale-mcp/releases/latest).
+
+- **Windows desktop app**: `tailscale-mcp-2.1.2-setup.exe`. The dashboard and its backend in one
+  per-user install, no Python or Node needed. The installer is **not code-signed**: Windows
+  SmartScreen shows a warning, choose *More info* > *Run anyway*. Enter the API key and tailnet name
+  on the Settings page.
+- **Claude Desktop (Windows) extension**, Claude Desktop only:
+  ```powershell
+  irm https://github.com/sandraschi/tailscale-mcp/releases/latest/download/install.ps1 | iex
+  ```
+  or open `tailscale-mcp-2.1.2.mcpb`. Claude Desktop then asks for the key and tailnet name. Quit it
+  from the tray and restart it afterwards. The 2.0.0 bundle does not start on a clean PC.
+
+Both start without a key and say what is missing.
+
+---
+
 ## Why this exists
 
 If you manage a **Tailscale tailnet**, you already use the admin console and the official API. This project turns that surface into **MCP tools** so **Cursor, Claude Desktop, Antigravity**, or any MCP-capable client can list devices, inspect DNS, drive automation, and answer questions about your network **with structured responses** (success flags, errors, hints) instead of ad-hoc shell scripts.

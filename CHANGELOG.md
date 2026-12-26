@@ -1,5 +1,23 @@
 
-## [Unreleased] — 2026-07-06
+## [2.1.2] - 2026-12-26
+
+### Fixed
+
+- **Claude Desktop extension**: the bundle shipped without its dependencies and could not start on a clean PC.
+- **No key needed to start**: the server starts without `TAILSCALE_API_KEY` and reports what is missing.
+- **Desktop app, saved key ignored**: the first start copied the sample `.env`, whose placeholder key counted as a
+  real one and hid the key saved on the Settings page.
+- **Desktop app** has its own backend port (11348). It used the source checkout's 10821 and ended whatever program
+  held it. It now stops only its own backend, and stops it completely on exit.
+- Version numbers disagreed (2.0.2, 2.1.0, 2.1.1); all come from one place now.
+
+### Added
+
+- `analyze_acl_policy`: finds policies whose grants give no network access. Not yet available as a tool.
+- `GET /api/v1/request-log`, used by the installer test.
+- The desktop backend also runs as a stdio MCP server.
+
+### Also in 2.1.2 (changes since 2026-07-06)
 
 ### Fixed
 - **Metrics server no longer listens on the network**: port 9091 was open on all interfaces, which makes
@@ -25,7 +43,7 @@
 - `LmLinkOperation` extended from `["info", "readiness"]` to 7-operation enum
 - Added `prefab-ui>=0.14.0` to project dependencies
 
-## [Unreleased] — 2026-06-14
+### Also in 2.1.2 (changes since 2026-06-14)
 
 ### Added
 - Tauri 2.0 native wrapper with `bundle.resources` + `std::process::Command`

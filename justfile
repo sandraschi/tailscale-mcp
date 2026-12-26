@@ -18,7 +18,7 @@ bootstrap:
 
 # Build the PyInstaller backend .exe and copy to Tauri resources
 build-sidecar:
-    powershell.exe -NoProfile -File '{{justfile_directory()}}\native\build.ps1' -SidecarOnly
+    powershell.exe -NoProfile -File '{{justfile_directory()}}\native\build.ps1'
 
 # --- Build the Tauri NSIS desktop installer  full pipeline frontend  PyInstaller  Rust  NSIS ---
 build-native:
@@ -28,6 +28,14 @@ build-native:
 build-native-debug:
     $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"; Set-Location '{{justfile_directory()}}\native'; npx @tauri-apps/cli build --debug
 
+
+# Build the .mcpb bundle for Claude Desktop
+mcpb-pack:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File '{{justfile_directory()}}\scripts\mcpb-pack.ps1'
+
+# Install, click through and uninstall the built installer (needs a desktop session)
+cua-nsis-test:
+    uv run --no-sync --with pywinauto python scripts/cua-smoke.py
 # --- Dev ---
 
 # Start webapp (backend + frontend)
