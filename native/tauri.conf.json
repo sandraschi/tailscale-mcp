@@ -7,7 +7,7 @@
         "frontendDist": "../web_sota/dist",
         "devUrl": "http://127.0.0.1:10820",
         "beforeDevCommand": "npm --prefix ../web_sota run dev -- --port 10820 --host 127.0.0.1",
-        "beforeBuildCommand": "pwsh -NoProfile -Command \"$env:VITE_API_URL='http://127.0.0.1:10821'; npm --prefix ../web_sota run build\""
+        "beforeBuildCommand": "pwsh -NoProfile -Command \"$env:VITE_API_URL='http://127.0.0.1:11348'; npm --prefix ../web_sota run build\""
     },
     "app": {
         "windows": [
