@@ -13,4 +13,7 @@ Problems met while building the installer and the Claude Desktop extension, and 
 - The onefile backend is two processes: the exit handler now stops the whole tree (fleet BUG-136).
 - The version tag used to start a CI job that would have published its own release over the tested files; the trigger is
   removed.
+- In Windows Sandbox the app stopped with "VCRUNTIME140.dll was not found". tauri-build 2.6 links the C runtime into the
+  exe only when `STATIC_VCRUNTIME` is `true`; the variable was not set in the build. `native/.cargo/config.toml` sets it
+  and `build.ps1` checks the exe.
 - Checks: frozen backend answers over HTTP and stdio with 24 tools; the extension starts from a clean unpacked copy.

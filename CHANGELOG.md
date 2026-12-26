@@ -10,6 +10,7 @@
 - **Desktop app** has its own backend port (11348). It used the source checkout's 10821 and ended whatever program
   held it. It now stops only its own backend, and stops it completely on exit.
 - Version numbers disagreed (2.0.2, 2.1.0, 2.1.1); all come from one place now.
+- **Desktop app** starts on a PC without the Visual C++ runtime.
 
 ### Added
 
