@@ -21,6 +21,7 @@ from tailscalemcp.exceptions import (
     TailscaleAPIError,
 )
 from tailscalemcp.models.service import Service
+from tailscalemcp.version import __version__
 
 logger = structlog.get_logger(__name__)
 
@@ -103,7 +104,7 @@ class TailscaleAPIClient:
             timeout=self.timeout,
             limits=limits,
             headers={
-                "User-Agent": "tailscale-mcp/2.0.2",
+                "User-Agent": f"tailscale-mcp/{__version__}",
             },
         )
 

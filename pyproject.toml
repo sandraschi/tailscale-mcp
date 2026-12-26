@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tailscale-mcp"
-version = "2.1.1"
+version = "2.1.2"
 description = "FastMCP 3.2+ compliant Tailscale network controller with persistent storage"
 readme = "README.md"
 authors = [
@@ -152,7 +152,7 @@ output = "coverage.xml"
 # MCPB Packaging Configuration
 [tool.mcpb]
 name = "tailscalemcp"
-version = "2.0.2"
+version = "2.1.2"
 description = "FastMCP 3.2+ compliant Tailscale network controller with persistent storage and optional SOTA web UI (My tailnet visualization)."
 author = "Sandra Schi"
 author_email = "sandraschipal@gmail.com"

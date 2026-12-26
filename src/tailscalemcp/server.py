@@ -25,19 +25,14 @@ from pydantic import BaseModel
 _env_path = (
     Path.cwd() / ".env" if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent.parent / ".env"
 )
-if getattr(sys, "frozen", False) and not _env_path.exists():
-    # First run: copy .env.example → .env if available
-    _example = Path.cwd() / ".env.example"
-    if _example.exists():
-        _env_path.write_text(_example.read_text(encoding="utf-8"), encoding="utf-8")
-        print(f"[server] Created .env from .env.example at {_env_path}", flush=True)
-    else:
-        _repo_env = Path(__file__).resolve().parent.parent.parent / ".env"
-        if _repo_env.exists():
-            _env_path = _repo_env
-
 if _env_path.exists():
     load_dotenv(_env_path, override=False)
+
+# Installs up to 0.1.0 copied .env.example to .env, so its sample values looked like
+# real credentials and hid the ones saved on the Settings page.
+for _name in ("TAILSCALE_API_KEY", "TAILSCALE_TAILNET"):
+    if (os.getenv(_name) or "").startswith("your_"):
+        del os.environ[_name]
 
 # Also load from app data settings.json (written by Settings page)
 _settings_path = Path(os.environ.get("LOCALAPPDATA", ".")) / "com.sandraschi.tailscale-mcp" / "settings.json"
@@ -59,9 +54,11 @@ print(f"[server] .env loaded from {_env_path} (exists={_env_path.exists()})", fl
 print(f"[server] TAILSCALE_API_KEY set={bool(_key_check)}", flush=True)
 print(f"[server] TAILSCALE_TAILNET set={bool((os.getenv('TAILSCALE_TAILNET') or '').strip())}", flush=True)
 
-from tailscalemcp import setup_logging
+from tailscalemcp import __version__, setup_logging
 from tailscalemcp.log_api import export_logs, filter_logs, get_status
 from tailscalemcp.mcp_server import server as tailscale_mcp_server
+from tailscalemcp.request_log import record_request
+from tailscalemcp.request_log import router as request_log_router
 
 setup_logging()
 
@@ -94,7 +91,7 @@ async def _get_client():
 
 app = FastAPI(
     title="Tailscale MCP Webapp Backend",
-    version="2.0.2",
+    version=__version__,
     description="REST API and MCP mount for Tailscale network controller",
     lifespan=mcp_app.lifespan if mcp_app is not None else None,
 )
@@ -118,6 +115,10 @@ app.add_middleware(
 
 if mcp_app is not None:
     app.mount("/mcp", mcp_app)
+
+# Backend-receipt oracle for the installer smoke test (scripts/cua-smoke.py).
+app.middleware("http")(record_request)
+app.include_router(request_log_router)
 
 
 @app.get("/health")
@@ -375,8 +376,8 @@ async def diagnostics() -> dict[str, Any]:
     return {
         "success": True,
         "backend": {
-            "version": "2.1.0",
-            "port": 10821,
+            "version": __version__,
+            "port": int(os.environ.get("PORT") or os.environ.get("MCP_PORT") or "10821"),
             "api_key_configured": bool((os.getenv("TAILSCALE_API_KEY") or "").strip()),
             "tailnet_configured": bool((os.getenv("TAILSCALE_TAILNET") or "").strip()),
             "mcp_server_initialized": tailscale_mcp_server is not None,

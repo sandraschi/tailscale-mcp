@@ -24,10 +24,7 @@ COMMENTED_TEMPLATE = (
     "}"
 )
 
-TRAILING_COMMA = (
-    '{"grants": [{"src": ["autogroup:member"], "dst": ["autogroup:member"],'
-    ' "ip": ["*"],},],}'
-)
+TRAILING_COMMA = '{"grants": [{"src": ["autogroup:member"], "dst": ["autogroup:member"], "ip": ["*"],},],}'
 
 
 def test_app_only_grant_is_unhealthy():

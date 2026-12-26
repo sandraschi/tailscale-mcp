@@ -4,6 +4,8 @@ Network operations service layer.
 Provides network, DNS, and ACL policy operations using the Tailscale API client.
 """
 
+import json
+import re
 from typing import Any
 
 import structlog
@@ -13,6 +15,44 @@ from tailscalemcp.config import TailscaleConfig
 from tailscalemcp.exceptions import TailscaleMCPError
 
 logger = structlog.get_logger(__name__)
+
+# A string (kept), a comment or a trailing comma (both dropped).
+_HUJSON = re.compile(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/|,(?=(?:\s|//[^\n]*|/\*.*?\*/)*[\]}])', re.DOTALL)
+
+
+def analyze_acl_policy(policy: dict[str, Any]) -> dict[str, Any]:
+    """Check a policy for grants that give no network access (BUG-022).
+
+    A grant with only an ``app`` field opens no IP traffic, so a policy made of
+    such grants cuts the devices off from each other.
+
+    Args:
+        policy: Parsed policy, or ``{"acl": <HuJSON text>}`` as the API returns it.
+    """
+    findings: list[str] = []
+    if isinstance(policy.get("acl"), str):
+        try:
+            policy = json.loads(_HUJSON.sub(lambda m: m.group(1) or "", policy["acl"]))
+        except json.JSONDecodeError as e:
+            findings.append(f"Could not parse the policy: {e}")
+            policy = {}
+
+    grants = policy.get("grants") or []
+    ip_grants = sum(1 for g in grants if g.get("ip"))
+    app_only = sum(1 for g in grants if g.get("app") and not g.get("ip"))
+    healthy = not findings and bool(ip_grants or policy.get("acls"))
+    if app_only:
+        findings.append(f"App-only grants: {app_only}. They give no network access by themselves.")
+    if not healthy:
+        findings.append("No rule allows IP traffic: no grant has an ip field and there are no acls.")
+    return {
+        "healthy": healthy,
+        "grants_count": len(grants),
+        "ip_grants": ip_grants,
+        "app_only_grants": app_only,
+        "findings": findings,
+        "suggestion": None if healthy else 'Add a grant with an ip field, for example "ip": ["*"].',
+    }
 
 
 class NetworkOperations:
