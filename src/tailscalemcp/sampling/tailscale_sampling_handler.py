@@ -15,7 +15,7 @@ Cloud OpenAI-compatible APIs need ``TAILSCALE_SAMPLING_API_KEY`` (or reuse
 
 Environment (optional):
 - ``TAILSCALE_SAMPLING_BASE_URL`` - default ``http://127.0.0.1:11434/v1``
-- ``TAILSCALE_SAMPLING_MODEL`` - default ``llama3.2``
+- ``TAILSCALE_SAMPLING_MODEL`` - default ``gemma4:12b``
 - ``TAILSCALE_SAMPLING_API_KEY`` - optional; not required on localhost/LAN Ollama
 """
 
@@ -239,7 +239,7 @@ def _config_from_env() -> Any:
 
     class _NS:
         sampling_base_url = os.getenv("TAILSCALE_SAMPLING_BASE_URL", "http://127.0.0.1:11434/v1").rstrip("/")
-        sampling_model = os.getenv("TAILSCALE_SAMPLING_MODEL", "llama3.2")
+        sampling_model = os.getenv("TAILSCALE_SAMPLING_MODEL", "gemma4:12b")
         sampling_api_key = os.getenv("TAILSCALE_SAMPLING_API_KEY") or None
 
     return _NS()
@@ -269,7 +269,7 @@ class TailscaleSamplingHandler:
         cfg = self._effective_config()
         api_key = getattr(cfg, "sampling_api_key", None)
         base_url = (getattr(cfg, "sampling_base_url", None) or "http://127.0.0.1:11434/v1").rstrip("/")
-        default_model = getattr(cfg, "sampling_model", None) or "llama3.2"
+        default_model = getattr(cfg, "sampling_model", None) or "gemma4:12b"
         model = _hint_model(params, default_model)
         max_tokens = params.maxTokens
         temperature = params.temperature
@@ -409,4 +409,4 @@ class TailscaleSamplingHandler:
         key = getattr(cfg, "sampling_api_key", None)
         if not _sampling_http_enabled(key, base):
             return []
-        return [getattr(cfg, "sampling_model", "llama3.2")]
+        return [getattr(cfg, "sampling_model", "gemma4:12b")]

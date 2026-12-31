@@ -351,7 +351,7 @@ async def llm_providers() -> dict[str, Any]:
 async def sampling_status() -> dict[str, Any]:
     """Redacted sampling configuration for the webapp (no secrets)."""
     base = os.getenv("TAILSCALE_SAMPLING_BASE_URL", "http://127.0.0.1:11434/v1").rstrip("/")
-    model = os.getenv("TAILSCALE_SAMPLING_MODEL", "llama3.2")
+    model = os.getenv("TAILSCALE_SAMPLING_MODEL", "gemma4:12b")
     key = (os.getenv("TAILSCALE_SAMPLING_API_KEY") or "").strip()
     use_client = os.getenv("TAILSCALE_SAMPLING_USE_CLIENT_LLM", "").lower() in (
         "1",
@@ -475,7 +475,7 @@ async def chat_completions(body: ChatRequest) -> dict[str, Any]:
     if not body.messages:
         raise HTTPException(status_code=400, detail="messages required")
     base = os.getenv("TAILSCALE_SAMPLING_BASE_URL", "http://127.0.0.1:11434/v1").rstrip("/")
-    model = body.model or os.getenv("TAILSCALE_SAMPLING_MODEL", "llama3.2")
+    model = body.model or os.getenv("TAILSCALE_SAMPLING_MODEL", "gemma4:12b")
     key = (os.getenv("TAILSCALE_SAMPLING_API_KEY") or "").strip()
     headers = {"Content-Type": "application/json"}
     if key:

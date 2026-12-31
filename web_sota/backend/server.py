@@ -64,5 +64,5 @@ async def llm_providers():
         except Exception:
             result[name] = []
     if not any(result.values()):
-        result["ollama"] = [{"name": "llama3.2:3b"}]
+        result["ollama"] = [{"name": "gemma4:12b"}]
     return result

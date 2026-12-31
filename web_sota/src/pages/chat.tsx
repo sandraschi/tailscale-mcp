@@ -197,7 +197,7 @@ export function Chat() {
             className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-sm text-slate-100 font-mono"
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            placeholder="e.g. llama3.2"
+            placeholder="e.g. gemma4:12b"
           />
         </div>
       </div>

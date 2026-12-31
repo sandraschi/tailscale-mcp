@@ -50,7 +50,7 @@ async def test_sampling_status_defaults(client):
         assert resp.status_code == 200
         data = resp.json()
         assert data["sampling_base_url"] == "http://127.0.0.1:11434/v1"
-        assert data["sampling_model"] == "llama3.2"
+        assert data["sampling_model"] == "gemma4:12b"
         assert data["sampling_api_key_configured"] is False
 
 

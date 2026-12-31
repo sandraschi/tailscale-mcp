@@ -459,7 +459,7 @@ async def generate_help_content(
             },
             "sampling_env": {
                 "TAILSCALE_SAMPLING_BASE_URL": "OpenAI-compatible /v1 base (default http://127.0.0.1:11434/v1)",
-                "TAILSCALE_SAMPLING_MODEL": "Model name (default llama3.2)",
+                "TAILSCALE_SAMPLING_MODEL": "Model name (default gemma4:12b)",
                 "TAILSCALE_SAMPLING_API_KEY": "Optional Bearer token for cloud endpoints",
                 "TAILSCALE_SAMPLING_USE_CLIENT_LLM": "1/true/yes = prefer host LLM for sampling; server handler is fallback",
             },

@@ -45,8 +45,8 @@ function LLMSettings() {
         setStatus(models.length > 0 ? "ready" : "error");
       })
       .catch(() => {
-        setProviders({ ollama: [{ name: "llama3.2:3b" }] });
-        setSelectedModel(localStorage.getItem("llm_model") || "llama3.2:3b");
+        setProviders({ ollama: [{ name: "gemma4:12b" }] });
+        setSelectedModel(localStorage.getItem("llm_model") || "gemma4:12b");
         setStatus("ready");
       });
   }, []);
